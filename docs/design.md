@@ -92,7 +92,7 @@ clocks, so there is nothing to correct. Anchors are jittered too, and correction
 
 **Why keep strategy 3 if clock-only wins on the acoustic data?** The gap is small and comes from
 refusing to match misread IDs. Whether a false link or a missed link costs more depends on the use;
-for training labels, a false link usually does.
+TwinTrace assumes a false link does, because it is harder to notice.
 
 **What would break first in production?** Clock resets, then uneven reference coverage. Neither is
 handled well by one linear clock model and a single reference.

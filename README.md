@@ -1,18 +1,19 @@
 # TwinTrace
 
-TwinTrace synchronizes, validates and replays event streams that describe the same physical
-process but were recorded by different systems on different clocks. It estimates each source's
-clock error, works out which records describe the same physical occurrence, and says so when it
-cannot tell.
+TwinTrace aligns event streams that describe the same activity but were recorded by different
+systems on different clocks. It estimates each source's clock error, works out which records
+describe the same occurrence, and says so when it cannot tell.
+
+It works on any timestamped events: machine and sensor logs, robotics, environmental monitoring,
+lab instruments or service logs. A new domain needs a configuration file, not new code.
 
 ![Timeline Explorer: raw and corrected timestamps for four sources, with one inspection record traced to its component](docs/timeline.png)
 
 ## The problem
 
-A controller, a camera, an operator's log and an inspection gauge can all record the same part
-passing through a line. Each has its own clock, sampling and failure modes, and many records
-carry no part ID. Joining them on timestamps goes wrong quietly: with clocks a few seconds apart,
-a failed inspection attaches to a different part, and nothing looks broken.
+When several systems observe the same thing, each records it with its own clock, sampling rate and
+failure modes, and many records carry no shared ID. Joining them on timestamps goes wrong quietly:
+with clocks a few seconds apart, a record attaches to the wrong event, and nothing looks broken.
 
 TwinTrace treats this as an estimation and matching problem with measurable error:
 
@@ -20,15 +21,15 @@ TwinTrace treats this as an estimation and matching problem with measurable erro
 - **Output:** a clock model per source, one-to-one associations with confidence and evidence, and
   an explicit list of what could not be matched and why.
 
-## Why it matters for digital twins and physical AI
+## Design principles
 
-A digital twin replays what happened, and training or evaluation data derived from it inherits its
-mistakes. A wrong association is worse than a missing one: it becomes a confident, false label.
-TwinTrace therefore prefers leaving an event unmatched to guessing, keeps every original record,
-and marks each piece of reconstructed state as *observed* or *inferred*.
-
-Temporal order is not causation. TwinTrace can show that an alarm preceded a defect on the same
-part; it does not claim one caused the other.
+- **Unmatched is better than wrong.** A missing link is visible; a wrong one becomes a confident,
+  false fact in everything built on it. When the evidence is unclear, TwinTrace does not guess.
+- **Originals are never changed.** Corrected times are stored beside the raw ones, with the full
+  source record.
+- **Observed and inferred stay separate.** Every reconstructed value shows which record it came from
+  and whether that link was recorded or inferred.
+- **Order is not causation.** TwinTrace shows what happened when, not why.
 
 ## Quick start
 
@@ -41,7 +42,7 @@ pip install -e '.[dev]'
 twintrace serve                 # http://127.0.0.1:8000
 ```
 
-The dashboard opens on a preloaded production-line example. For frontend development, run
+The dashboard opens on a preloaded example. For frontend development, run
 `npm run dev` in `web/` next to `twintrace serve`.
 
 Without the dashboard:
@@ -126,9 +127,9 @@ resolve others, so this repeats until nothing changes. What remains is reported 
 
 [docs/design.md](docs/design.md) covers the reasoning and rejected alternatives in more depth.
 
-## Manufacturing demonstration
+## Example: tracing a failure on a production line
 
-Components move through `PRESS-01 → WELD-02 → MILL-03 → INSPECT-04`. The controller (PLC) is the
+This example uses simulated data, so the right answer is known. Components move through `PRESS-01 → WELD-02 → MILL-03 → INSPECT-04`. The controller (PLC) is the
 reference. The camera, operator log and inspection station have offsets of −0.6×, 1.5× and 1× the
 configured value, plus jitter, dropped records, duplicates, late arrivals, misread IDs and broken
 timestamps.
@@ -272,7 +273,7 @@ time with true time, so it includes irreducible jitter.
 | Time MAE (s), automatic drift model | 0.27 | 0.32 | 0.32 | 0.27 | 0.27 | 0.27 |
 <!-- /bench -->
 
-### Second domain: acoustic monitoring at its defaults (20 s offset, 40 ppm drift)
+### A different domain, same engine: acoustic monitoring at its defaults (20 s offset, 40 ppm drift)
 
 <!-- bench:environmental -->
 | Strategy | Precision | Recall | F1 | Time MAE (s) |

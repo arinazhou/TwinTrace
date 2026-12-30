@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "twintrace"
 version = "0.1.0"
-description = "Synchronize, validate and replay heterogeneous physical-world event streams."
+description = "Align, validate and replay event streams recorded on different clocks."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.11"
