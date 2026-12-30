@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+:root {
+  color-scheme: light dark;
+  --page: #f7f7f6;
+  --surface: #ffffff;
+  --sunken: #f1f1ef;
+  --line: #e2e2df;
+  --ink: #191919;
+  --ink-2: #5c5c5c;
+  --ink-3: #757575;
+  --accent: #257de0;
+  --s1: #257de0;
+  --s2: #f47230;
+  --s3: #00b894;
+  --s4: #f2a600;
+  --s5: #ee7fac;
+  --anchor: #6a4ce2;
+  --good: #0a7d1a;
+  --warn: #9a6700;
+  --bad: #c92f30;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #121212;
+    --surface: #191919;
+    --sunken: #222222;
+    --line: #333333;
+    --ink: #efefef;
+    --ink-2: #ababab;
+    --ink-3: #8f8f8f;
+    --accent: #338ced;
+    --s1: #338ced;
+    --s2: #e76624;
+    --s3: #00a888;
+    --s4: #d28e05;
+    --s5: #e24d8b;
+    --anchor: #9887ef;
+    --good: #35c24a;
+    --warn: #fbb315;
+    --bad: #f06a6b;
+  }
+}
+
+@theme inline {
+  --color-page: var(--page);
+  --color-surface: var(--surface);
+  --color-sunken: var(--sunken);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-accent: var(--accent);
+  --color-good: var(--good);
+  --color-warn: var(--warn);
+  --color-bad: var(--bad);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  body {
+    @apply bg-page text-ink font-sans text-[13px] leading-5 antialiased;
+  }
+  button,
+  select,
+  input {
+    font: inherit;
+  }
+  button:not(:disabled),
+  select {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 1px;
+  }
+  th {
+    @apply text-ink-3 px-2 py-1.5 text-left text-xs font-medium whitespace-nowrap;
+  }
+  td {
+    @apply border-line border-t px-2 py-1.5;
+  }
+  .num {
+    @apply text-right font-mono text-xs tabular-nums;
+  }
+  th.num {
+    @apply font-sans;
+  }
+}
+
+@layer components {
+  .panel {
+    @apply border-line bg-surface rounded-md border;
+  }
+  .panel-title {
+    @apply border-line flex min-h-9 flex-wrap items-center gap-x-3 gap-y-1 border-b px-3 py-1.5 font-medium;
+  }
+  .control {
+    @apply border-line bg-surface hover:bg-sunken rounded border px-2 py-1 text-xs disabled:opacity-40;
+  }
+}
